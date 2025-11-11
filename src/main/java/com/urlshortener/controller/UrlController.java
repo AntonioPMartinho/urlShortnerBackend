@@ -1,5 +1,6 @@
 package com.urlshortener.controller;
 
+import com.urlshortener.dto.UrlDetailsResponse;
 import com.urlshortener.dto.UrlRequest;
 import com.urlshortener.dto.UrlResponse;
 import com.urlshortener.model.Click;
@@ -14,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/urls")
@@ -47,6 +49,45 @@ public class UrlController {
         log.info("Get URL by ID request: {} from user: {}", id, authentication.getName());
         UrlResponse response = urlService.getUrlById(id, authentication.getName());
         return ResponseEntity.ok(response);
+    }
+    
+    @GetMapping("/{id}/details")
+    public ResponseEntity<UrlDetailsResponse> getUrlDetails(
+            @PathVariable Long id,
+            Authentication authentication) {
+        log.info("Get URL details request: {} from user: {}", id, authentication.getName());
+        
+        // Get URL info
+        UrlResponse urlResponse = urlService.getUrlById(id, authentication.getName());
+        
+        // Get clicks
+        List<Click> clicks = clickService.getUrlClicks(id);
+        
+        // Map to response
+        UrlDetailsResponse details = UrlDetailsResponse.builder()
+                .id(urlResponse.getId())
+                .originalUrl(urlResponse.getOriginalUrl())
+                .shortCode(urlResponse.getShortCode())
+                .shortUrl(urlResponse.getShortUrl())
+                .customAlias(urlResponse.getCustomAlias())
+                .clickCount(urlResponse.getClickCount())
+                .active(urlResponse.getActive())
+                .createdAt(urlResponse.getCreatedAt())
+                .expiresAt(urlResponse.getExpiresAt())
+                .clicks(clicks.stream()
+                        .map(click -> UrlDetailsResponse.ClickResponse.builder()
+                                .id(click.getId())
+                                .timestamp(click.getCreatedAt())
+                                .ipAddress(click.getIpAddress())
+                                .userAgent(click.getUserAgent())
+                                .referrer(click.getReferer())
+                                .country(click.getCountry())
+                                .city(click.getCity())
+                                .build())
+                        .collect(Collectors.toList()))
+                .build();
+        
+        return ResponseEntity.ok(details);
     }
     
     @DeleteMapping("/{id}")
