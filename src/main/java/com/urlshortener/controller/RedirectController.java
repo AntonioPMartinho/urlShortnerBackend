@@ -55,18 +55,17 @@ public class RedirectController {
             
         } catch (Exception e) {
             log.error("Redirect failed for short code: {}", shortCode, e);
-            // Redirect to a 404 page or error page
+            // Redirect to frontend 404 page
             RedirectView redirectView = new RedirectView();
-            redirectView.setUrl("/error/404");
-            redirectView.setStatusCode(HttpStatus.NOT_FOUND);
+            redirectView.setUrl(getFrontendUrl() + "/error/404");
+            redirectView.setStatusCode(HttpStatus.TEMPORARY_REDIRECT);
             return redirectView;
         }
     }
     
-    @GetMapping("/error/404")
-    public ResponseEntity<String> notFound() {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body("Short URL not found");
+    private String getFrontendUrl() {
+        // Get frontend URL from environment or use default
+        String frontendUrl = System.getenv("FRONTEND_URL");
+        return frontendUrl != null ? frontendUrl : "http://localhost:4200";
     }
 }
