@@ -10,6 +10,9 @@ Spring Boot REST API for URL shortening service.
 - JWT Authentication
 - Docker
 
+## Live demo
+See this project live at: urlshortener.antoniopmartinho.pt
+
 ## Environment Variables
 
 Create a `.env` file or set these environment variables:
